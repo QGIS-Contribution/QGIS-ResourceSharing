@@ -85,7 +85,7 @@ jobs:
 
       - name: Install Python requirements
         run: |
-          python3 -m pip install --no-deps -U -r requirements/embedded.txt -t ${{ env.PROJECT_FOLDER }}/embedded_external_libs
+          python3 -m pip install --no-deps -U -r requirements/embedded.txt -t ${{ env.PROJECT_FOLDER }}/ext_libs
           python3 -m pip install -r requirements/testing.txt
 
       - name: Run Unit tests

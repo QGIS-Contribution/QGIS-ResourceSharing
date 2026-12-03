@@ -25,7 +25,15 @@ import logging
 from qgis.core import Qgis, QgsApplication, QgsSettings
 from qgis.gui import QgsMessageBar
 from qgis.PyQt import uic
-from qgis.PyQt.QtCore import QRegularExpression, QSize, Qt, QThread, QUrl, pyqtSlot
+from qgis.PyQt.QtCore import (
+    QItemSelectionModel,
+    QRegularExpression,
+    QSize,
+    Qt,
+    QThread,
+    QUrl,
+    pyqtSlot,
+)
 from qgis.PyQt.QtGui import (
     QBrush,
     QColor,
@@ -535,8 +543,12 @@ class ResourceSharingDialog(QDialog, FORM_CLASS):
         oldRow = self.current_index.row()
         newIndex = self.collections_model.createIndex(oldRow, 0)
         selection_model = self.list_view_collections.selectionModel()
-        selection_model.setCurrentIndex(newIndex, selection_model.ClearAndSelect)
-        selection_model.select(newIndex, selection_model.ClearAndSelect)
+        selection_model.setCurrentIndex(
+            newIndex, QItemSelectionModel.SelectionFlag.ClearAndSelect
+        )
+        selection_model.select(
+            newIndex, QItemSelectionModel.SelectionFlag.ClearAndSelect
+        )
         # Update the buttons
         self.button_install.setEnabled(True)
         self.button_install.setText(self.tr("Reinstall"))
@@ -593,7 +605,7 @@ class ResourceSharingDialog(QDialog, FORM_CLASS):
                 newIndex = self.collections_model.createIndex(newRow, 0)
                 selection_model = self.list_view_collections.selectionModel()
                 selection_model.setCurrentIndex(
-                    newIndex, selection_model.ClearAndSelect
+                    newIndex, QItemSelectionModel.SelectionFlag.ClearAndSelect
                 )
                 # Get the id of the current collection
                 proxyModel = self.list_view_collections.model()

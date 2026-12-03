@@ -1,8 +1,6 @@
 import logging
 import shutil
 from pathlib import Path
-from urllib.parse import urljoin
-from urllib.request import pathname2url
 
 from qgis_resource_sharing.__about__ import __title__
 from qgis_resource_sharing.repository_handler.base import BaseRepositoryHandler
@@ -68,4 +66,4 @@ class FileSystemHandler(BaseRepositoryHandler):
 
     def file_url(self, relative_path):
         file_path = Path(self._path, relative_path)
-        return urljoin("file:", pathname2url(str(file_path)))
+        return file_path.as_uri()

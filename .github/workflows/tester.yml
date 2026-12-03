@@ -94,4 +94,6 @@ jobs:
           python3 -m pytest tests/qgis/
 
       - name: Upload coverage to Codecov
+        # the QGIS 4 image ships without git and curl, required by the action
+        if: matrix.qgis_image == 'release-3_22'
         uses: codecov/codecov-action@v5

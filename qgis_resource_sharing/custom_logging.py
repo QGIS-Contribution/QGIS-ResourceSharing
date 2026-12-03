@@ -38,13 +38,13 @@ class QgisLogger(logging.Handler):
         """
         Do whatever it takes to actually log the specified logging record.
         """
-        qgislevel = Qgis.Info  # for NOTSET, DEBUG and INFO
-        # Mapping CRITICAL to Qgis.Critical and ERROR to Qgis.Warning:
+        qgislevel = Qgis.MessageLevel.Info  # for NOTSET, DEBUG and INFO
+        # Mapping CRITICAL to Qgis.MessageLevel.Critical and ERROR to Qgis.MessageLevel.Warning:
         if record.levelno == logging.CRITICAL:
-            qgislevel = Qgis.Critical
+            qgislevel = Qgis.MessageLevel.Critical
         elif record.levelno == logging.ERROR:
-            qgislevel = Qgis.Warning
+            qgislevel = Qgis.MessageLevel.Warning
         elif record.levelno == logging.WARNING:
-            qgislevel = Qgis.Warning
+            qgislevel = Qgis.MessageLevel.Warning
 
         QgsMessageLog.logMessage(record.getMessage(), LOGGERNAME, level=qgislevel)

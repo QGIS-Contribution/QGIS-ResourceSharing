@@ -70,7 +70,7 @@ class TestBaseHandler(BaseTestPlugin):
                 f"{self.get_sample_repository_url()}/collections/test_collection/preview/prev_1.png",
                 f"{self.get_sample_repository_url()}/collections/test_collection/preview/prev_2.png",
             ],
-            "qgis_max_version": "3.99",
+            "qgis_max_version": "4.99",
             "qgis_min_version": "3.10",
             "register_name": "test_collection",
             "repository_name": "",

@@ -50,12 +50,21 @@ jobs:
         uses: codecov/codecov-action@v5
 
   test-qgis:
+    name: test-qgis (${{ matrix.qgis_image }})
     runs-on: ubuntu-latest
 
+    strategy:
+      fail-fast: false
+      matrix:
+        qgis_image:
+          - release-3_22
+          - stable # QGIS 4 (Qt6)
+
     container:
-      image: qgis/qgis:release-3_22
+      image: qgis/qgis:${{ matrix.qgis_image }}
       env:
         CI: true
+        PIP_BREAK_SYSTEM_PACKAGES: 1
         DISPLAY: ":1"
         MUTE_LOGS: true
         NO_MODALS: 1
@@ -76,9 +85,8 @@ jobs:
 
       - name: Install Python requirements
         run: |
-          python3 -m pip install -U pip setuptools wheel
-          python3 -m pip install --no-deps -U -r requirements/embedded.txt -t ${{ env.PROJECT_FOLDER }}/embedded_external_libs
-          python3 -m pip install -U -r requirements/testing.txt
+          python3 -m pip install --no-deps -U -r requirements/embedded.txt -t ${{ env.PROJECT_FOLDER }}/ext_libs
+          python3 -m pip install -r requirements/testing.txt
 
       - name: Run Unit tests
         run: |
@@ -86,4 +94,6 @@ jobs:
           python3 -m pytest tests/qgis/
 
       - name: Upload coverage to Codecov
+        # the QGIS 4 image ships without git and curl, required by the action
+        if: matrix.qgis_image == 'release-3_22'
         uses: codecov/codecov-action@v5

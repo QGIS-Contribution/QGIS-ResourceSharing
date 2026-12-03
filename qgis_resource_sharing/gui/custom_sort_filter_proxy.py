@@ -2,12 +2,12 @@ from qgis.PyQt.QtCore import QSortFilterProxyModel, Qt
 
 from qgis_resource_sharing.config import CollectionStatus
 
-COLLECTION_NAME_ROLE = Qt.UserRole + 1
-COLLECTION_DESCRIPTION_ROLE = Qt.UserRole + 2
-COLLECTION_AUTHOR_ROLE = Qt.UserRole + 3
-COLLECTION_TAGS_ROLE = Qt.UserRole + 4
-COLLECTION_ID_ROLE = Qt.UserRole + 5
-COLLECTION_STATUS_ROLE = Qt.UserRole + 6
+COLLECTION_NAME_ROLE = Qt.ItemDataRole.UserRole + 1
+COLLECTION_DESCRIPTION_ROLE = Qt.ItemDataRole.UserRole + 2
+COLLECTION_AUTHOR_ROLE = Qt.ItemDataRole.UserRole + 3
+COLLECTION_TAGS_ROLE = Qt.ItemDataRole.UserRole + 4
+COLLECTION_ID_ROLE = Qt.ItemDataRole.UserRole + 5
+COLLECTION_STATUS_ROLE = Qt.ItemDataRole.UserRole + 6
 
 
 class CustomSortFilterProxyModel(QSortFilterProxyModel):
@@ -29,29 +29,15 @@ class CustomSortFilterProxyModel(QSortFilterProxyModel):
     def filterAcceptsRow(self, row_num, source_parent):
         """Override this function."""
         index = self.sourceModel().index(row_num, 0, source_parent)
-        name = (
-            self.filterRegExp().indexIn(
-                self.sourceModel().data(index, COLLECTION_NAME_ROLE)
+        regex = self.filterRegularExpression()
+        text_match = any(
+            regex.match(self.sourceModel().data(index, role)).hasMatch()
+            for role in (
+                COLLECTION_NAME_ROLE,
+                COLLECTION_AUTHOR_ROLE,
+                COLLECTION_DESCRIPTION_ROLE,
+                COLLECTION_TAGS_ROLE,
             )
-            >= 0
-        )
-        author = (
-            self.filterRegExp().indexIn(
-                self.sourceModel().data(index, COLLECTION_AUTHOR_ROLE)
-            )
-            >= 0
-        )
-        description = (
-            self.filterRegExp().indexIn(
-                self.sourceModel().data(index, COLLECTION_DESCRIPTION_ROLE)
-            )
-            >= 0
-        )
-        tags = (
-            self.filterRegExp().indexIn(
-                self.sourceModel().data(index, COLLECTION_TAGS_ROLE)
-            )
-            >= 0
         )
 
         if self.accepted_status == CollectionStatus.INSTALLED:
@@ -61,4 +47,4 @@ class CustomSortFilterProxyModel(QSortFilterProxyModel):
         else:
             status = True
 
-        return (name or author or description or tags) and status
+        return text_match and status

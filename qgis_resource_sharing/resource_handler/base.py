@@ -1,5 +1,3 @@
-from six import add_metaclass
-
 from qgis_resource_sharing import config
 from qgis_resource_sharing.utilities import local_collection_path
 
@@ -21,8 +19,7 @@ class ResourceHandlerMeta(type):
         super(ResourceHandlerMeta, cls).__init__(name, bases, dct)
 
 
-@add_metaclass(ResourceHandlerMeta)
-class BaseResourceHandler(object):
+class BaseResourceHandler(metaclass=ResourceHandlerMeta):
     """Abstract class of handler."""
 
     IS_DISABLED = True

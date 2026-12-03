@@ -25,9 +25,24 @@ import logging
 from qgis.core import Qgis, QgsApplication, QgsSettings
 from qgis.gui import QgsMessageBar
 from qgis.PyQt import uic
-from qgis.PyQt.Qt import QBrush, QColor, QFont, QSize
-from qgis.PyQt.QtCore import QRegExp, Qt, QThread, QUrl, pyqtSlot
-from qgis.PyQt.QtGui import QDesktopServices, QIcon, QStandardItem, QStandardItemModel
+from qgis.PyQt.QtCore import (
+    QItemSelectionModel,
+    QRegularExpression,
+    QSize,
+    Qt,
+    QThread,
+    QUrl,
+    pyqtSlot,
+)
+from qgis.PyQt.QtGui import (
+    QBrush,
+    QColor,
+    QDesktopServices,
+    QFont,
+    QIcon,
+    QStandardItem,
+    QStandardItemModel,
+)
 from qgis.PyQt.QtWidgets import (
     QDialog,
     QDialogButtonBox,
@@ -111,7 +126,10 @@ class ResourceSharingDialog(QDialog, FORM_CLASS):
         # All collections
         icon_all = QIcon()
         icon_all.addFile(
-            str(resources_path("img", "plugin.svg")), QSize(), QIcon.Normal, QIcon.Off
+            str(resources_path("img", "plugin.svg")),
+            QSize(),
+            QIcon.Mode.Normal,
+            QIcon.State.Off,
         )
         item_all = QListWidgetItem()
         item_all.setIcon(icon_all)
@@ -121,29 +139,34 @@ class ResourceSharingDialog(QDialog, FORM_CLASS):
         icon_installed.addFile(
             str(resources_path("img", "plugin-installed.svg")),
             QSize(),
-            QIcon.Normal,
-            QIcon.Off,
+            QIcon.Mode.Normal,
+            QIcon.State.Off,
         )
         item_installed = QListWidgetItem()
         item_installed.setIcon(icon_installed)
         item_installed.setText(self.tr("Installed collections"))
-        item_all.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled)
+        item_all.setFlags(Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsEnabled)
         # Settings / repositories
         icon_settings = QIcon()
         icon_settings.addFile(
-            str(resources_path("img", "settings.svg")), QSize(), QIcon.Normal, QIcon.Off
+            str(resources_path("img", "settings.svg")),
+            QSize(),
+            QIcon.Mode.Normal,
+            QIcon.State.Off,
         )
         item_settings = QListWidgetItem()
         item_settings.setIcon(icon_settings)
         item_settings.setText(self.tr("Settings"))
-        item_all.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled)
+        item_all.setFlags(Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsEnabled)
         # Add the items to the list widget
         self.menu_list_widget.addItem(item_all)
         self.menu_list_widget.addItem(item_installed)
         self.menu_list_widget.addItem(item_settings)
         # Init the message bar
         self.message_bar = QgsMessageBar(self)
-        self.message_bar.setSizePolicy(QSizePolicy.Minimum, QSizePolicy.Fixed)
+        self.message_bar.setSizePolicy(
+            QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Fixed
+        )
         self.vlayoutRightColumn.insertWidget(0, self.message_bar)
         # Progress dialog for long running processes
         self.progress_dialog = None
@@ -152,7 +175,7 @@ class ResourceSharingDialog(QDialog, FORM_CLASS):
         self.collection_manager = CollectionManager()
         # Collections list view
         self.collections_model = QStandardItemModel(0, 1)
-        self.collections_model.sort(0, Qt.AscendingOrder)
+        self.collections_model.sort(0, Qt.SortOrder.AscendingOrder)
         self.collection_proxy = CustomSortFilterProxyModel(self)
         self.collection_proxy.setSourceModel(self.collections_model)
         self.list_view_collections.setModel(self.collection_proxy)
@@ -179,7 +202,9 @@ class ResourceSharingDialog(QDialog, FORM_CLASS):
         self.button_install.clicked.connect(self.install_collection)
         self.button_open.clicked.connect(self.open_collection)
         self.button_uninstall.clicked.connect(self.uninstall_collection)
-        self.button_box.button(QDialogButtonBox.Help).clicked.connect(self.open_help)
+        self.button_box.button(QDialogButtonBox.StandardButton.Help).clicked.connect(
+            self.open_help
+        )
         # Populate the repositories widget and collections list view
         self.populate_repositories_widget()
         self.reload_collections_model()
@@ -225,19 +250,21 @@ class ResourceSharingDialog(QDialog, FORM_CLASS):
     def add_repository(self):
         """Open add repository dialog."""
         dlg = ManageRepositoryDialog(self)
-        if not dlg.exec_():
+        if not dlg.exec():
             return
         for repoName, repo in self.repository_manager.directories.items():
             if dlg.line_edit_url.text().strip() == repo["url"]:
                 self.message_bar.pushMessage(
                     self.tr("Unable to add another repository with the same URL!"),
-                    Qgis.Warning,
+                    Qgis.MessageLevel.Warning,
                     5,
                 )
                 return
             if dlg.line_edit_name.text().strip() == repoName:
                 self.message_bar.pushMessage(
-                    self.tr("Repositories must have unique names!"), Qgis.Warning, 5
+                    self.tr("Repositories must have unique names!"),
+                    Qgis.MessageLevel.Warning,
+                    5,
                 )
                 return
         repo_name = dlg.line_edit_name.text()
@@ -254,16 +281,18 @@ class ResourceSharingDialog(QDialog, FORM_CLASS):
             )
             if status:
                 self.message_bar.pushMessage(
-                    self.tr("Repository was successfully added"), Qgis.Success, 5
+                    self.tr("Repository was successfully added"),
+                    Qgis.MessageLevel.Success,
+                    5,
                 )
             else:
                 self.message_bar.pushMessage(
                     self.tr("Unable to add repository: {}".format(adderror)),
-                    Qgis.Warning,
+                    Qgis.MessageLevel.Warning,
                     5,
                 )
         except Exception as e:
-            self.message_bar.pushMessage(self.tr(str(e)), Qgis.Warning, 5)
+            self.message_bar.pushMessage(self.tr(str(e)), Qgis.MessageLevel.Warning, 5)
         finally:
             self.progress_dialog.hide()
         # Reload data and widget
@@ -287,7 +316,9 @@ class ResourceSharingDialog(QDialog, FORM_CLASS):
             in self.repository_manager._online_directories.values()
         ):
             self.message_bar.pushMessage(
-                self.tr("You can not edit the official repositories!"), Qgis.Warning, 5
+                self.tr("You can not edit the official repositories!"),
+                Qgis.MessageLevel.Warning,
+                5,
             )
             return
         dlg = ManageRepositoryDialog(self)
@@ -296,7 +327,7 @@ class ResourceSharingDialog(QDialog, FORM_CLASS):
         dlg.line_edit_auth_id.setText(
             self.repository_manager.directories[repo_name]["auth_cfg"]
         )
-        if not dlg.exec_():
+        if not dlg.exec():
             return
         # Check if the changed URL is already present and that
         # the new repository name is unique
@@ -307,13 +338,15 @@ class ResourceSharingDialog(QDialog, FORM_CLASS):
             if new_url == repo["url"] and (old_url != new_url):
                 self.message_bar.pushMessage(
                     self.tr("Unable to add another repository with the same " "URL!"),
-                    Qgis.Warning,
+                    Qgis.MessageLevel.Warning,
                     5,
                 )
                 return
             if new_name == repoName and (repo_name != new_name):
                 self.message_bar.pushMessage(
-                    self.tr("Repositories must have unique names!"), Qgis.Warning, 5
+                    self.tr("Repositories must have unique names!"),
+                    Qgis.MessageLevel.Warning,
+                    5,
                 )
                 return
         # Redundant
@@ -332,17 +365,17 @@ class ResourceSharingDialog(QDialog, FORM_CLASS):
             if status:
                 self.message_bar.pushMessage(
                     self.tr("Repository has been successfully updated."),
-                    Qgis.Success,
+                    Qgis.MessageLevel.Success,
                     5,
                 )
             else:
                 self.message_bar.pushMessage(
                     self.tr("Unable to edit repository: ") + repo_name,
-                    Qgis.Warning,
+                    Qgis.MessageLevel.Warning,
                     5,
                 )
         except Exception as err:
-            self.message_bar.pushMessage(err, Qgis.Warning, 5)
+            self.message_bar.pushMessage(err, Qgis.MessageLevel.Warning, 5)
         finally:
             self.progress_dialog.hide()
         # Reload data and widget
@@ -362,7 +395,9 @@ class ResourceSharingDialog(QDialog, FORM_CLASS):
         repo_url = self.repository_manager.directories[repo_name]["url"]
         if repo_url in self.repository_manager._online_directories.values():
             self.message_bar.pushMessage(
-                self.tr("You can not remove official repositories!"), Qgis.Warning, 5
+                self.tr("You can not remove official repositories!"),
+                Qgis.MessageLevel.Warning,
+                5,
             )
             return
         warning = self.tr(
@@ -373,10 +408,10 @@ class ResourceSharingDialog(QDialog, FORM_CLASS):
                 self,
                 __title__,
                 warning,
-                QMessageBox.Yes,
-                QMessageBox.No,
+                QMessageBox.StandardButton.Yes,
+                QMessageBox.StandardButton.No,
             )
-            == QMessageBox.No
+            == QMessageBox.StandardButton.No
         ):
             return
 
@@ -389,7 +424,7 @@ class ResourceSharingDialog(QDialog, FORM_CLASS):
                 "You have installed collections from this "
                 "repository. Please uninstall them first."
             )
-            self.message_bar.pushMessage(message, Qgis.Warning, 5)
+            self.message_bar.pushMessage(message, Qgis.MessageLevel.Warning, 5)
         else:
             self.repository_manager.remove_directory(repo_name)
             # Reload data and widget
@@ -412,7 +447,7 @@ class ResourceSharingDialog(QDialog, FORM_CLASS):
         # Load directory of repositories from settings
         self.repository_manager.load_directories()
         self.message_bar.pushMessage(
-            self.tr("On-line directory reloaded"), Qgis.Info, 5
+            self.tr("On-line directory reloaded"), Qgis.MessageLevel.Info, 5
         )
         self.progress_dialog.hide()
         # Reload data and widget
@@ -438,18 +473,18 @@ class ResourceSharingDialog(QDialog, FORM_CLASS):
                                 repo_name
                             )
                         ),
-                        Qgis.Info,
+                        Qgis.MessageLevel.Info,
                         5,
                     )
                 else:
                     self.message_bar.pushMessage(
                         self.tr("Unable to reload")
                         + " {}: {}".format(repo_name, reloaderror),
-                        Qgis.Warning,
+                        Qgis.MessageLevel.Warning,
                         5,
                     )
             except Exception as err:
-                self.message_bar.pushMessage(err, Qgis.Warning, 5)
+                self.message_bar.pushMessage(err, Qgis.MessageLevel.Warning, 5)
         self.progress_dialog.hide()
         # Reload data and widget
         self.reload_data_and_widget()
@@ -508,8 +543,12 @@ class ResourceSharingDialog(QDialog, FORM_CLASS):
         oldRow = self.current_index.row()
         newIndex = self.collections_model.createIndex(oldRow, 0)
         selection_model = self.list_view_collections.selectionModel()
-        selection_model.setCurrentIndex(newIndex, selection_model.ClearAndSelect)
-        selection_model.select(newIndex, selection_model.ClearAndSelect)
+        selection_model.setCurrentIndex(
+            newIndex, QItemSelectionModel.SelectionFlag.ClearAndSelect
+        )
+        selection_model.select(
+            newIndex, QItemSelectionModel.SelectionFlag.ClearAndSelect
+        )
         # Update the buttons
         self.button_install.setEnabled(True)
         self.button_install.setText(self.tr("Reinstall"))
@@ -566,7 +605,7 @@ class ResourceSharingDialog(QDialog, FORM_CLASS):
                 newIndex = self.collections_model.createIndex(newRow, 0)
                 selection_model = self.list_view_collections.selectionModel()
                 selection_model.setCurrentIndex(
-                    newIndex, selection_model.ClearAndSelect
+                    newIndex, QItemSelectionModel.SelectionFlag.ClearAndSelect
                 )
                 # Get the id of the current collection
                 proxyModel = self.list_view_collections.model()
@@ -627,7 +666,7 @@ class ResourceSharingDialog(QDialog, FORM_CLASS):
         repo_Font = QFont()
         repo_with_installed_Font = QFont()
         repo_with_installed_Font.setWeight(60)
-        collection_brush = QBrush(Qt.darkGray)
+        collection_brush = QBrush(Qt.GlobalColor.darkGray)
         installed_collection_brush = QBrush(QColor(60, 25, 10))
         for repo_name in self.repository_manager.directories:
             url = self.repository_manager.directories[repo_name]["url"]
@@ -652,7 +691,7 @@ class ResourceSharingDialog(QDialog, FORM_CLASS):
                     collectionItem = QTreeWidgetItem(item, COLLECTION_ITEM)
                     brush = collection_brush
                     collectionFont = QFont()
-                    collectionFont.setStyle(QFont.StyleItalic)
+                    collectionFont.setStyle(QFont.Style.StyleItalic)
                     collitemtext = coll_name
                     if (
                         installed_collections
@@ -671,7 +710,7 @@ class ResourceSharingDialog(QDialog, FORM_CLASS):
                     collectionItem.setText(1, coll_tags)
         self.tree_repositories.resizeColumnToContents(0)
         self.tree_repositories.resizeColumnToContents(1)
-        self.tree_repositories.sortItems(1, Qt.AscendingOrder)
+        self.tree_repositories.sortItems(1, Qt.SortOrder.AscendingOrder)
 
     def reload_collections_model(self):
         """Reload the collections model with the current collections."""
@@ -700,7 +739,7 @@ class ResourceSharingDialog(QDialog, FORM_CLASS):
                 collectionFont.setWeight(60)
                 item.setFont(collectionFont)
             self.collections_model.appendRow(item)
-        self.collections_model.sort(0, Qt.AscendingOrder)
+        self.collections_model.sort(0, Qt.SortOrder.AscendingOrder)
 
     def on_tree_repositories_itemSelectionChanged(self):
         """Slot for the itemSelectionChanged signal of tree_repositories."""
@@ -760,8 +799,11 @@ class ResourceSharingDialog(QDialog, FORM_CLASS):
 
     @pyqtSlot(str)
     def filter_collections(self, text):
-        search = QRegExp(text, Qt.CaseInsensitive, QRegExp.RegExp)
-        self.collection_proxy.setFilterRegExp(search)
+        self.collection_proxy.setFilterRegularExpression(
+            QRegularExpression(
+                text, QRegularExpression.PatternOption.CaseInsensitiveOption
+            )
+        )
 
     def show_collection_metadata(self, collection_id: str) -> None:
         """Show the collection metadata given the ID.
@@ -792,7 +834,7 @@ class ResourceSharingDialog(QDialog, FORM_CLASS):
         """
         if self.progress_dialog is None:
             self.progress_dialog = QProgressDialog(self)
-            self.progress_dialog.setWindowModality(Qt.WindowModal)
+            self.progress_dialog.setWindowModality(Qt.WindowModality.WindowModal)
             self.progress_dialog.setAutoClose(False)
             self.progress_dialog.setWindowTitle(__title__)
             # Just use an infinite progress bar here

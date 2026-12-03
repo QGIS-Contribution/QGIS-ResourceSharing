@@ -123,11 +123,11 @@ class SymbolResourceHandler(BaseResourceHandler, SymbolResolverMixin):
         """Remove a group (QGIS 2) or tag (QGIS 3)."""
         try:
             # QGIS 2
-            self.style.remove(QgsStyle.GroupEntity, group_or_tag_id)
+            self.style.remove(QgsStyle.StyleEntity.GroupEntity, group_or_tag_id)
         except AttributeError:
             # not QGIS 2, so hopefully QGIS 3
             if group_or_tag_id is not None:
-                self.style.remove(QgsStyle.TagEntity, group_or_tag_id)
+                self.style.remove(QgsStyle.StyleEntity.TagEntity, group_or_tag_id)
 
     def install(self):
         """Install the symbols from this collection in the QGIS default style.
@@ -172,7 +172,7 @@ class SymbolResourceHandler(BaseResourceHandler, SymbolResolverMixin):
                 # self.resolve_dependency(symbol[SYMBOL])
                 if self.style.addSymbol(symbol_name, symbol[SYMBOL], True):
                     self._group_or_tag(
-                        QgsStyle.SymbolEntity, symbol_name, groupOrTag_id
+                        QgsStyle.StyleEntity.SymbolEntity, symbol_name, groupOrTag_id
                     )
             for colorramp in symbol_xml_extractor.colorramps:
                 colorramp_name = "%s (%s)" % (
@@ -183,7 +183,9 @@ class SymbolResourceHandler(BaseResourceHandler, SymbolResolverMixin):
                     colorramp_name, colorramp["colorramp"], True
                 ):
                     self._group_or_tag(
-                        QgsStyle.ColorrampEntity, colorramp_name, groupOrTag_id
+                        QgsStyle.StyleEntity.ColorrampEntity,
+                        colorramp_name,
+                        groupOrTag_id,
                     )
             # textformat and labelsettings were introduced in QGIS 3.10
             if qgis_version() < 31000:
@@ -197,7 +199,9 @@ class SymbolResourceHandler(BaseResourceHandler, SymbolResolverMixin):
                     textformat_name, textformat["textformat"], True
                 ):
                     self._group_or_tag(
-                        QgsStyle.TextFormatEntity, textformat_name, groupOrTag_id
+                        QgsStyle.StyleEntity.TextFormatEntity,
+                        textformat_name,
+                        groupOrTag_id,
                     )
             for labelsetting in symbol_xml_extractor.labelsettings:
                 labelsetting_name = "%s (%s)" % (
@@ -208,7 +212,9 @@ class SymbolResourceHandler(BaseResourceHandler, SymbolResolverMixin):
                     labelsetting_name, labelsetting["labelsettings"], True
                 ):
                     self._group_or_tag(
-                        QgsStyle.LabelSettingsEntity, labelsetting_name, groupOrTag_id
+                        QgsStyle.StyleEntity.LabelSettingsEntity,
+                        labelsetting_name,
+                        groupOrTag_id,
                     )
         if valid >= 0:
             self.collection[SYMBOL] = valid
@@ -222,13 +228,13 @@ class SymbolResourceHandler(BaseResourceHandler, SymbolResolverMixin):
         for child_group_id in child_groups_or_tags_ids:
             # Get all the symbols from this tag / child group and remove them
             symbols = self._get_symbols_for_group_or_tag(
-                QgsStyle.SymbolEntity, child_group_id
+                QgsStyle.StyleEntity.SymbolEntity, child_group_id
             )
             for symbol in symbols:
                 self.style.removeSymbol(symbol)
             # Get all the colorramps for this tag / child group and remove them
             colorramps = self._get_symbols_for_group_or_tag(
-                QgsStyle.ColorrampEntity, child_group_id
+                QgsStyle.StyleEntity.ColorrampEntity, child_group_id
             )
             for colorramp in colorramps:
                 self.style.removeColorRamp(colorramp)
@@ -240,14 +246,14 @@ class SymbolResourceHandler(BaseResourceHandler, SymbolResolverMixin):
             # Get all the textformats for this tag / child group
             # and remove them
             textformats = self._get_symbols_for_group_or_tag(
-                QgsStyle.TextFormatEntity, child_group_id
+                QgsStyle.StyleEntity.TextFormatEntity, child_group_id
             )
             for textformat in textformats:
                 self.style.removeTextFormat(textformat)
             # Get all the labelsettings for this tag / child group
             # and remove them
             labelsettings = self._get_symbols_for_group_or_tag(
-                QgsStyle.LabelSettingsEntity, child_group_id
+                QgsStyle.StyleEntity.LabelSettingsEntity, child_group_id
             )
             for labelsetting in labelsettings:
                 self.style.removeLabelSettings(labelsetting)

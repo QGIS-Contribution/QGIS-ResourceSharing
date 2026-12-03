@@ -26,7 +26,7 @@ This is the contents of the collection section:
 | **name**             | **Required** | The name of the collection                                                     |
 | preview              |   Optional   | Comma separated list of preview images (paths relative to the collection root) |
 | qgis_minimum_version |   Optional   | Minimum QGIS version. If not specified, the minimum version will be 2.0        |
-| qgis_maximum_version |   Optional   | Maximum QGIS version. If not specified, the maxium version will be 3.99        |
+| qgis_maximum_version |   Optional   | Maximum QGIS version. If not specified, the maximum version will be 4.99       |
 | **tags**             | **Required** | Comma separated list of tags                                                   |
 | Version              |   Optional   | The version of the collection, default is 1.0                                  |
 
@@ -44,7 +44,7 @@ tags=osm,spatialite,google maps,roads
 description=The collection contains a complete resources to create a coherent map that looks similar to the old Google Maps style from OSM data in a SpatiaLite database
 preview=preview/osm_spatialite_googlemaps.png, preview/osm_spatialite_googlemaps_lines.png
 qgis_minimum_version=2.0
-qgis_maximum_version=3.99
+qgis_maximum_version=4.99
 
 [flowmap]
 name=Flowmap
@@ -54,5 +54,5 @@ tags=flows, arrows
 description=The collection contains styles for flow maps
 preview=preview/preview.png
 qgis_minimum_version=2.0
-qgis_maximum_version=3.99
+qgis_maximum_version=4.99
 ```

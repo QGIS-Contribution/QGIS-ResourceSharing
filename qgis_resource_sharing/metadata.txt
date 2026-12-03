@@ -16,7 +16,8 @@ tracker=https://github.com/QGIS-Contribution/QGIS-ResourceSharing/issues/
 # versioning
 version=1.3.0-DEV
 qgisMinimumVersion=3.34.6
-qgisMaximumVersion=3.99
+qgisMaximumVersion=4.99
+supportsQt6=True
 experimental=False
 deprecated=False
 changelog=

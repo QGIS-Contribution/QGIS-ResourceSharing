@@ -2,7 +2,6 @@ import logging
 import shutil
 from pathlib import Path
 
-from processing.tools.system import mkdir, userFolder
 from qgis.core import QgsApplication
 
 from qgis_resource_sharing.__about__ import __title__
@@ -78,8 +77,10 @@ class ModelHandler(BaseResourceHandler):
 
     def default_models_folder(self):
         """Return the default location of the processing models folder."""
-        folder = Path(userFolder(), MODELS_PROCESSING_FOLDER)
-        mkdir(str(folder))
+        folder = Path(
+            QgsApplication.qgisSettingsDirPath(), "processing", MODELS_PROCESSING_FOLDER
+        )
+        folder.mkdir(parents=True, exist_ok=True)
         return str(folder)
 
     def Models_folder(self):

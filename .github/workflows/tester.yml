@@ -50,12 +50,21 @@ jobs:
         uses: codecov/codecov-action@v5
 
   test-qgis:
+    name: test-qgis (${{ matrix.qgis_image }})
     runs-on: ubuntu-latest
 
+    strategy:
+      fail-fast: false
+      matrix:
+        qgis_image:
+          - release-3_22
+          - stable # QGIS 4 (Qt6)
+
     container:
-      image: qgis/qgis:release-3_22
+      image: qgis/qgis:${{ matrix.qgis_image }}
       env:
         CI: true
+        PIP_BREAK_SYSTEM_PACKAGES: 1
         DISPLAY: ":1"
         MUTE_LOGS: true
         NO_MODALS: 1

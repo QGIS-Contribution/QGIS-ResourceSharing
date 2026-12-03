@@ -1,6 +1,6 @@
 import logging
 
-from qgis.core import QgsAuthManager, QgsNetworkAccessManager
+from qgis.core import QgsApplication, QgsNetworkAccessManager
 from qgis.PyQt.QtCore import QCoreApplication, QUrl
 from qgis.PyQt.QtNetwork import QNetworkReply, QNetworkRequest
 
@@ -45,12 +45,13 @@ class NetworkManager(object):
 
         request = QNetworkRequest(QUrl(self._url))
         request.setAttribute(
-            QNetworkRequest.CacheLoadControlAttribute, QNetworkRequest.AlwaysNetwork
+            QNetworkRequest.Attribute.CacheLoadControlAttribute,
+            QNetworkRequest.CacheLoadControl.AlwaysNetwork,
         )
 
         if self._auth_cfg and qgis_version() >= 21200:
             LOGGER.debug("Update request with auth_cfg %s" % self._auth_cfg)
-            QgsAuthManager.instance().updateNetworkRequest(request, self._auth_cfg)
+            QgsApplication.authManager().updateNetworkRequest(request, self._auth_cfg)
 
         self._reply = self._network_manager.get(request)
         self._reply.finished.connect(self.fetch_finished)
@@ -62,7 +63,7 @@ class NetworkManager(object):
 
         # Finished
         description = None
-        if self._reply.error() != QNetworkReply.NoError:
+        if self._reply.error() != QNetworkReply.NetworkError.NoError:
             status = False
             description = self._reply.errorString()
         else:

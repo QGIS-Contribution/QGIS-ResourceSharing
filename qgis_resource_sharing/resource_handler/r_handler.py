@@ -5,7 +5,6 @@ from pathlib import Path
 # Worth a try? Should probably be present if the Processing R
 # Provider plugin is installed.
 # from processing_r.processing.utils import RUtils
-from processing.tools.system import mkdir, userFolder
 from qgis.core import QgsApplication
 
 from qgis_resource_sharing.__about__ import __title__
@@ -87,8 +86,12 @@ class RScriptHandler(BaseResourceHandler):
         """Return the default user R scripts folder."""
         # Perphaps better to use RUtils.default_scripts_folder()?
         # return RUtils.default_scripts_folder()
-        folder = Path(userFolder(), RSCRIPTS_PROCESSING_FOLDER)
-        mkdir(str(folder))
+        folder = Path(
+            QgsApplication.qgisSettingsDirPath(),
+            "processing",
+            RSCRIPTS_PROCESSING_FOLDER,
+        )
+        folder.mkdir(parents=True, exist_ok=True)
         return str(folder)
 
     def RScripts_folder(self):

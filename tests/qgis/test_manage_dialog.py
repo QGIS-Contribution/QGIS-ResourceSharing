@@ -23,12 +23,18 @@ class ManageDialogTest(unittest.TestCase):
     def test_form_changed(self):
         """Add form changed test."""
         self.assertEqual(
-            self.dialog.buttonBox.button(QDialogButtonBox.Ok).isEnabled(), False
+            self.dialog.buttonBox.button(
+                QDialogButtonBox.StandardButton.Ok
+            ).isEnabled(),
+            False,
         )
         self.dialog.line_edit_name.setText("Repository Name")
         self.dialog.line_edit_url.setText(test_repository_url())
         self.assertEqual(
-            self.dialog.buttonBox.button(QDialogButtonBox.Ok).isEnabled(), True
+            self.dialog.buttonBox.button(
+                QDialogButtonBox.StandardButton.Ok
+            ).isEnabled(),
+            True,
         )
 
 

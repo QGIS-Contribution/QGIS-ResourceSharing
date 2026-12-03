@@ -8,7 +8,6 @@ from urllib.parse import urlparse
 
 from ext_libs.giturlparse import validate as git_validate
 from qgis.core import Qgis
-from six import add_metaclass
 
 from qgis_resource_sharing.__about__ import __title__
 from qgis_resource_sharing.config import CollectionStatus
@@ -36,8 +35,7 @@ class RepositoryHandlerMeta(type):
         super(RepositoryHandlerMeta, cls).__init__(name, bases, dct)
 
 
-@add_metaclass(RepositoryHandlerMeta)
-class BaseRepositoryHandler(object):
+class BaseRepositoryHandler(metaclass=RepositoryHandlerMeta):
     """Abstract class of handler."""
 
     METADATA_FILE = "metadata.ini"
@@ -170,7 +168,7 @@ class BaseRepositoryHandler(object):
             if not qgis_min_version:
                 qgis_min_version = "2.0"
             if not qgis_max_version:
-                qgis_max_version = "3.99"
+                qgis_max_version = "4.99"
             if not isCompatible(Qgis.QGIS_VERSION, qgis_min_version, qgis_max_version):
                 LOGGER.warning(
                     "Collection %s is not compatible with this QGIS "
